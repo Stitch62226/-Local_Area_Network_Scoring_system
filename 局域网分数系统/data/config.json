@@ -1,0 +1,6 @@
+{
+  "judges_count": 5,
+  "max_score": 20,
+  "port": 5000,
+  "auto_save": true
+}

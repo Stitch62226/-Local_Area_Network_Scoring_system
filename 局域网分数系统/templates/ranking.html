@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评分系统 - 实时排名</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Microsoft YaHei', Arial, sans-serif; 
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .ranking-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .ranking-section h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .ranking-section h3 {
+            color: #666;
+            margin: 15px 0 10px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .rank-1 { background-color: #fff9c4 !important; }
+        .rank-2 { background-color: #e8f5e9 !important; }
+        .rank-3 { background-color: #e3f2fd !important; }
+        .tie-rank { font-style: italic; color: #666; }
+        .last-updated {
+            text-align: right;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .navigation a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            table {
+                font-size: 14px;
+            }
+            th, td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>评分系统 - 实时排名</h1>
+            <p>系统自动计算排名，支持并列排名</p>
+        </header>
+        
+        <div class="controls">
+            <button class="refresh-btn" id="refreshBtn">立即刷新排名</button>
+            <div class="auto-refresh">
+                <label>
+                    <input type="checkbox" id="autoRefresh" checked> 自动刷新
+                </label>
+                <select id="refreshInterval">
+                    <option value="3000">3秒</option>
+                    <option value="5000" selected>5秒</option>
+                    <option value="10000">10秒</option>
+                </select>
+            </div>
+            <div class="last-updated" id="lastUpdated">最后更新: 从未更新</div>
+        </div>
+        
+        <div class="ranking-section">
+            <h2>总排名</h2>
+            <table id="overallRanking">
+                <thead>
+                    <tr>
+                        <th width="15%">排名</th>
+                        <th width="35%">班级-组别</th>
+                        <th width="25%">总分</th>
+                        <th width="25%">状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 总排名数据将通过JavaScript填充 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="ranking-section">
+            <h2>年级排名</h2>
+            <div id="gradeRankings">
+                <!-- 年级排名数据将通过JavaScript填充 -->
+            </div>
+        </div>
+        
+        <div class="ranking-section">
+            <h2>班级排名</h2>
+            <div id="classRankings">
+                <!-- 班级排名数据将通过JavaScript填充 -->
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <a href="/judge">返回评分</a> | 
+            <a href="/">返回首页</a>
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshInterval;
+        
+        // 刷新排名数据
+        function refreshRankings() {
+            fetch('/api/scores')
+                .then(response => response.json())
+                .then(data => {
+                    // 更新最后更新时间
+                    document.getElementById('lastUpdated').textContent = 
+                        '最后更新: ' + new Date().toLocaleTimeString();
+                    
+                    // 计算排名
+                    const rankings = calculateRankings(data.scores || {});
+                    
+                    // 更新总排名
+                    updateOverallRanking(rankings.overall);
+                    
+                    // 更新年级排名
+                    updateGradeRankings(rankings.grades);
+                    
+                    // 更新班级排名
+                    updateClassRankings(rankings.classes);
+                })
+                .catch(error => {
+                    console.error('Error fetching rankings:', error);
+                    document.getElementById('lastUpdated').textContent = 
+                        '最后更新: 获取数据失败';
+                });
+        }
+        
+        // 计算排名（支持并列）
+        function calculateRankings(scores) {
+            // 计算每个班级和年级的分数
+            const classScores = {};
+            const gradeScores = {};
+            const allScores = [];
+            
+            // 遍历所有分数
+            for (const [className, groups] of Object.entries(scores)) {
+                if (!classScores[className]) classScores[className] = [];
+                
+                for (const [groupNum, judgesScores] of Object.entries(groups)) {
+                    // 计算有效分数总和
+                    const validScores = judgesScores.filter(score => score !== null);
+                    const total = validScores.reduce((sum, score) => sum + score, 0);
+                    
+                    // 添加到班级排名
+                    classScores[className].push({
+                        group: groupNum,
+                        total: total,
+                        judges: judgesScores.length,
+                        completed: validScores.length
+                    });
+                    
+                    // 确定年级（简单根据班级名称判断）
+                    const grade = className.startsWith('五') ? '五年级' : 
+                                 className.startsWith('六') ? '六年级' : '其他年级';
+                    
+                    if (!gradeScores[grade]) gradeScores[grade] = [];
+                    gradeScores[grade].push({
+                        classGroup: `${className}-${groupNum}`,
+                        total: total
+                    });
+                    
+                    // 添加到总排名
+                    allScores.push({
+                        classGroup: `${className}-${groupNum}`,
+                        total: total
+                    });
+                }
+            }
+            
+            // 排序函数
+            const sortByTotal = (a, b) => b.total - a.total;
+            
+            // 对各项进行排序
+            for (const className in classScores) {
+                classScores[className].sort(sortByTotal);
+            }
+            for (const grade in gradeScores) {
+                gradeScores[grade].sort(sortByTotal);
+            }
+            allScores.sort(sortByTotal);
+            
+            // 计算排名（处理并列）
+            function assignRanks(sortedArray) {
+                let rank = 1;
+                let lastScore = null;
+                let skip = 0;
+                
+                return sortedArray.map((item, index) => {
+                    // 处理并列排名
+                    let currentRank = rank;
+                    if (lastScore !== null && item.total === lastScore) {
+                        currentRank = rank - 1;
+                        skip++;
+                    } else {
+                        rank += skip + 1;
+                        skip = 0;
+                    }
+                    
+                    lastScore = item.total;
+                    return { ...item, rank: currentRank };
+                });
+            }
+            
+            return {
+                overall: assignRanks(allScores),
+                grades: Object.fromEntries(
+                    Object.entries(gradeScores).map(([grade, scores]) => 
+                        [grade, assignRanks(scores)]
+                    )
+                ),
+                classes: Object.fromEntries(
+                    Object.entries(classScores).map(([className, scores]) => 
+                        [className, assignRanks(scores)]
+                    )
+                )
+            };
+        }
+        
+        // 更新总排名
+        function updateOverallRanking(ranking) {
+            const tbody = document.querySelector('#overallRanking tbody');
+            tbody.innerHTML = '';
+            
+            if (ranking.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #666;">暂无数据</td></tr>';
+                return;
+            }
+            
+            ranking.forEach(item => {
+                const row = document.createElement('tr');
+                if (item.rank <= 3) {
+                    row.className = `rank-${item.rank}`;
+                }
+                
+                // 检查是否是并列排名
+                const isTie = ranking.filter(r => r.rank === item.rank).length > 1;
+                const rankDisplay = isTie ? `${item.rank}（并列）` : item.rank;
+                
+                row.innerHTML = `
+                    <td>${rankDisplay}</td>
+                    <td>${item.classGroup}</td>
+                    <td>${item.total}</td>
+                    <td>${item.total > 0 ? '已评分' : '未评分'}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 更新年级排名
+        function updateGradeRankings(gradeRankings) {
+            const container = document.getElementById('gradeRankings');
+            container.innerHTML = '';
+            
+            for (const [grade, ranking] of Object.entries(gradeRankings)) {
+                const section = document.createElement('div');
+                section.innerHTML = `<h3>${grade}</h3>`;
+                
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th width="15%">排名</th>
+                            <th width="45%">班级-组别</th>
+                            <th width="40%">总分</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grade-${grade}">
+                    </tbody>
+                `;
+                
+                section.appendChild(table);
+                container.appendChild(section);
+                
+                // 填充年级排名数据
+                const tbody = document.getElementById(`grade-${grade}`);
+                
+                if (ranking.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #666;">暂无数据</td></tr>';
+                    continue;
+                }
+                
+                ranking.forEach(item => {
+                    const row = document.createElement('tr');
+                    if (item.rank <= 3) {
+                        row.className = `rank-${item.rank}`;
+                    }
+                    
+                    // 检查是否是并列排名
+                    const isTie = ranking.filter(r => r.rank === item.rank).length > 1;
+                    const rankDisplay = isTie ? `${item.rank}（并列）` : item.rank;
+                    
+                    row.innerHTML = `
+                        <td>${rankDisplay}</td>
+                        <td>${item.classGroup}</td>
+                        <td>${item.total}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        // 更新班级排名
+        function updateClassRankings(classRankings) {
+            const container = document.getElementById('classRankings');
+            container.innerHTML = '';
+            
+            for (const [className, ranking] of Object.entries(classRankings)) {
+                const section = document.createElement('div');
+                section.innerHTML = `<h3>${className}</h3>`;
+                
+                const table = document.createElement('table');
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th width="15%">排名</th>
+                            <th width="35%">组别</th>
+                            <th width="25%">总分</th>
+                            <th width="25%">完成度</th>
+                        </tr>
+                    </thead>
+                    <tbody id="class-${className}">
+                    </tbody>
+                `;
+                
+                section.appendChild(table);
+                container.appendChild(section);
+                
+                // 填充班级排名数据
+                const tbody = document.getElementById(`class-${className}`);
+                
+                if (ranking.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #666;">暂无数据</td></tr>';
+                    continue;
+                }
+                
+                ranking.forEach(item => {
+                    const row = document.createElement('tr');
+                    if (item.rank <= 3) {
+                        row.className = `rank-${item.rank}`;
+                    }
+                    
+                    // 检查是否是并列排名
+                    const isTie = ranking.filter(r => r.rank === item.rank).length > 1;
+                    const rankDisplay = isTie ? `${item.rank}（并列）` : item.rank;
+                    
+                    const completion = item.judges > 0 ? 
+                        Math.round((item.completed / item.judges) * 100) + '%' : '0%';
+                    
+                    row.innerHTML = `
+                        <td>${rankDisplay}</td>
+                        <td>第${item.group}组</td>
+                        <td>${item.total}</td>
+                        <td>${completion}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 手动刷新按钮
+            document.getElementById('refreshBtn').addEventListener('click', refreshRankings);
+            
+            // 自动刷新控制
+            document.getElementById('autoRefresh').addEventListener('change', function() {
+                clearInterval(autoRefreshInterval);
+                if (this.checked) {
+                    const interval = parseInt(document.getElementById('refreshInterval').value);
+                    autoRefreshInterval = setInterval(refreshRankings, interval);
+                }
+            });
+            
+            // 刷新间隔控制
+            document.getElementById('refreshInterval').addEventListener('change', function() {
+                if (document.getElementById('autoRefresh').checked) {
+                    clearInterval(autoRefreshInterval);
+                    const interval = parseInt(this.value);
+                    autoRefreshInterval = setInterval(refreshRankings, interval);
+                }
+            });
+            
+            // 页面加载时刷新一次并启动自动刷新
+            refreshRankings();
+            if (document.getElementById('autoRefresh').checked) {
+                const interval = parseInt(document.getElementById('refreshInterval').value);
+                autoRefreshInterval = setInterval(refreshRankings, interval);
+            }
+        });
+    </script>
+</body>
+</html>

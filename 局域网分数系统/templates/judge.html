@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评分系统 - 评委界面</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Microsoft YaHei', Arial, sans-serif; 
+            background: #f5f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        .content {
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        select:focus, input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .navigation-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .nav-btn {
+            padding: 10px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .current-selection {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+        .score-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .score-btn {
+            padding: 15px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .score-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        .score-btn.selected {
+            background: #FF9800;
+            transform: scale(1.05);
+        }
+        .score-btn.submitting {
+            background: #2196F3;
+            transform: scale(0.95);
+        }
+        .last-saved {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .navigation a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .status-message {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .auto-submit-notice {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            margin: 10px 0;
+            border: 1px solid #ffeaa7;
+        }
+        .completion-status {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+        .group-status-list {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .group-status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .group-status-item:last-child {
+            border-bottom: none;
+        }
+        .group-scored {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .group-unscored {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .group-option-scored {
+            color: #28a745;
+        }
+        .group-option-unscored {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>评分系统 - 评委界面</h1>
+        </header>
+        
+        <div class="content">
+            <div class="auto-submit-notice">
+                <strong>自动提交提示：</strong>选择分数后将自动提交，无需点击提交按钮
+            </div>
+            
+            <div class="form-group">
+                <label for="judgeSelect">评委编号:</label>
+                <select id="judgeSelect">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="classSelect">选择班级:</label>
+                <select id="classSelect">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="groupSelect">选择组别:</label>
+                <select id="groupSelect">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </select>
+            </div>
+            
+            <div class="completion-status" id="completionStatus">
+                <div>当前班级完成度: <span id="completionPercent">0%</span> (已评分 <span id="scoredGroups">0</span>/<span id="totalGroups">0</span> 组)</div>
+                <div class="group-status-list" id="groupStatusList">
+                    <!-- 组别状态列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button class="nav-btn" id="prevClass">上一班</button>
+                <button class="nav-btn" id="nextClass">下一班</button>
+                <button class="nav-btn" id="prevGroup">上一组</button>
+                <button class="nav-btn" id="nextGroup">下一组</button>
+            </div>
+            
+            <div class="current-selection">
+                <p>当前选择: <strong id="currentSelection">请选择评委、班级和组别</strong></p>
+                <p>当前分数: <strong id="currentScore">-</strong></p>
+                <p>状态: <strong id="submitStatus">准备就绪</strong></p>
+            </div>
+            
+            <div class="form-group">
+                <label>评分 (0-{{ max_score }}分) - 点击分数自动提交:</label>
+                <div class="score-buttons" id="scoreButtons">
+                    <!-- 分数按钮将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <div id="statusMessage" class="status-message"></div>
+            
+            <div class="last-saved" id="lastSaved">最后保存: 从未保存</div>
+            
+            <div class="navigation">
+                <a href="/ranking" target="_blank">查看实时排名</a> | 
+                <a href="/admin">系统管理</a> | 
+                <a href="/">返回首页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 系统配置
+        const MAX_SCORE = {{ max_score }};
+        const JUDGES_COUNT = {{ judges_count }};
+        let classes = [];
+        let groupsCount = 0;
+        let isSubmitting = false;
+        let currentSelectedScore = null;
+
+        // 初始化界面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化数据
+            classes = JSON.parse('{{ classes | tojson }}');
+            groupsCount = {{ groups }};
+            
+            // 初始化评委选择
+            const judgeSelect = document.getElementById('judgeSelect');
+            for (let i = 0; i < JUDGES_COUNT; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `评委${i+1}`;
+                judgeSelect.appendChild(option);
+            }
+            
+            // 初始化班级选择
+            const classSelect = document.getElementById('classSelect');
+            classes.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                classSelect.appendChild(option);
+            });
+            
+            // 初始化组别选择
+            const groupSelect = document.getElementById('groupSelect');
+            for (let i = 1; i <= groupsCount; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `第${i}组`;
+                groupSelect.appendChild(option);
+            }
+            
+            // 生成分数按钮
+            const scoreButtons = document.getElementById('scoreButtons');
+            for (let i = 0; i <= MAX_SCORE; i++) {
+                const button = document.createElement('button');
+                button.className = 'score-btn';
+                button.textContent = i;
+                button.dataset.score = i;
+                button.onclick = function() {
+                    if (isSubmitting) return; // 防止重复提交
+                    
+                    // 移除其他按钮的选中状态
+                    document.querySelectorAll('.score-btn').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    
+                    // 设置当前按钮为选中状态
+                    this.classList.add('selected');
+                    currentSelectedScore = i;
+                    
+                    // 自动提交评分
+                    autoSubmitScore(i);
+                };
+                scoreButtons.appendChild(button);
+            }
+            
+            // 更新当前选择显示
+            function updateSelection() {
+                const judge = judgeSelect.options[judgeSelect.selectedIndex].text;
+                const className = classSelect.value;
+                const group = groupSelect.options[groupSelect.selectedIndex].text;
+                document.getElementById('currentSelection').textContent = `${judge} - ${className} - ${group}`;
+                
+                // 检查当前评分状态
+                checkCurrentScore();
+                
+                // 更新导航按钮状态
+                updateNavButtons();
+                
+                // 更新完成度状态
+                updateCompletionStatus();
+                
+                // 更新组别选择框状态
+                updateGroupSelectStatus();
+                
+                // 重置选中状态
+                document.querySelectorAll('.score-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                currentSelectedScore = null;
+            }
+            
+            // 检查当前评分状态
+            function checkCurrentScore() {
+                const judge = parseInt(judgeSelect.value);
+                const className = classSelect.value;
+                const group = groupSelect.value;
+                
+                fetch('/api/scores')
+                    .then(response => response.json())
+                    .then(data => {
+                        const scores = data.scores || {};
+                        const classScores = scores[className] || {};
+                        const groupScores = classScores[group] || [];
+                        const currentScore = groupScores[judge];
+                        
+                        if (currentScore !== undefined && currentScore !== null) {
+                            document.getElementById('currentScore').textContent = currentScore;
+                            document.getElementById('currentScore').style.color = '#4CAF50';
+                            
+                            // 高亮显示当前分数按钮
+                            document.querySelectorAll('.score-btn').forEach(btn => {
+                                btn.classList.remove('selected');
+                                if (parseInt(btn.dataset.score) === currentScore) {
+                                    btn.classList.add('selected');
+                                }
+                            });
+                        } else {
+                            document.getElementById('currentScore').textContent = '未评分';
+                            document.getElementById('currentScore').style.color = '#f44336';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error checking score:', error);
+                        document.getElementById('currentScore').textContent = '查询失败';
+                        document.getElementById('currentScore').style.color = '#ff9800';
+                    });
+            }
+            
+            // 更新组别选择框状态（标注已评分/未评分）
+            function updateGroupSelectStatus() {
+                const judge = parseInt(judgeSelect.value);
+                const className = classSelect.value;
+                
+                fetch('/api/scores')
+                    .then(response => response.json())
+                    .then(data => {
+                        const scores = data.scores || {};
+                        const classScores = scores[className] || {};
+                        
+                        // 更新组别选择框的选项
+                        const groupSelect = document.getElementById('groupSelect');
+                        for (let i = 0; i < groupSelect.options.length; i++) {
+                            const option = groupSelect.options[i];
+                            const groupNum = option.value;
+                            const groupScores = classScores[groupNum] || [];
+                            const currentScore = groupScores[judge];
+                            
+                            // 移除之前的状态类
+                            option.classList.remove('group-option-scored', 'group-option-unscored');
+                            
+                            if (currentScore !== undefined && currentScore !== null) {
+                                option.textContent = `第${groupNum}组 ✓`;
+                                option.classList.add('group-option-scored');
+                            } else {
+                                option.textContent = `第${groupNum}组 ○`;
+                                option.classList.add('group-option-unscored');
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error updating group select status:', error);
+                    });
+            }
+            
+            // 更新完成度状态
+            function updateCompletionStatus() {
+                const judge = parseInt(judgeSelect.value);
+                const className = classSelect.value;
+                
+                fetch('/api/scores')
+                    .then(response => response.json())
+                    .then(data => {
+                        const scores = data.scores || {};
+                        const classScores = scores[className] || {};
+                        let scoredGroups = 0;
+                        let totalGroups = 0;
+                        const groupStatusList = [];
+                        
+                        // 计算当前班级的完成度
+                        for (let group = 1; group <= groupsCount; group++) {
+                            const groupScores = classScores[group] || [];
+                            const isScored = groupScores[judge] !== undefined && groupScores[judge] !== null;
+                            
+                            if (isScored) {
+                                scoredGroups++;
+                            }
+                            totalGroups++;
+                            
+                            // 记录组别状态
+                            groupStatusList.push({
+                                group: group,
+                                scored: isScored,
+                                score: isScored ? groupScores[judge] : null
+                            });
+                        }
+                        
+                        const completionPercent = totalGroups > 0 ? Math.round((scoredGroups / totalGroups) * 100) : 0;
+                        
+                        document.getElementById('completionPercent').textContent = completionPercent + '%';
+                        document.getElementById('scoredGroups').textContent = scoredGroups;
+                        document.getElementById('totalGroups').textContent = totalGroups;
+                        
+                        // 更新组别状态列表
+                        updateGroupStatusList(groupStatusList);
+                        
+                        // 根据完成度设置颜色
+                        const statusElement = document.getElementById('completionStatus');
+                        if (completionPercent === 100) {
+                            statusElement.style.background = '#d4edda';
+                            statusElement.style.color = '#155724';
+                        } else if (completionPercent >= 50) {
+                            statusElement.style.background = '#fff3cd';
+                            statusElement.style.color = '#856404';
+                        } else {
+                            statusElement.style.background = '#f8d7da';
+                            statusElement.style.color = '#721c24';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error updating completion status:', error);
+                    });
+            }
+            
+            // 更新组别状态列表
+            function updateGroupStatusList(groupStatusList) {
+                const groupStatusListElement = document.getElementById('groupStatusList');
+                groupStatusListElement.innerHTML = '';
+                
+                groupStatusList.forEach(groupStatus => {
+                    const groupItem = document.createElement('div');
+                    groupItem.className = 'group-status-item';
+                    
+                    if (groupStatus.scored) {
+                        groupItem.innerHTML = `
+                            <span>第${groupStatus.group}组</span>
+                            <span class="group-scored">✓ 已评分 (${groupStatus.score}分)</span>
+                        `;
+                    } else {
+                        groupItem.innerHTML = `
+                            <span>第${groupStatus.group}组</span>
+                            <span class="group-unscored">○ 未评分</span>
+                        `;
+                    }
+                    
+                    groupStatusListElement.appendChild(groupItem);
+                });
+            }
+            
+            // 更新导航按钮状态
+            function updateNavButtons() {
+                const classIndex = classSelect.selectedIndex;
+                const groupIndex = groupSelect.selectedIndex;
+                
+                // 班级导航按钮
+                document.getElementById('prevClass').disabled = classIndex <= 0;
+                document.getElementById('nextClass').disabled = classIndex >= classes.length - 1;
+                
+                // 组别导航按钮
+                document.getElementById('prevGroup').disabled = groupIndex <= 0;
+                document.getElementById('nextGroup').disabled = groupIndex >= groupsCount - 1;
+            }
+            
+            // 自动提交评分函数
+            function autoSubmitScore(score) {
+                if (isSubmitting) return;
+                
+                const judge = parseInt(judgeSelect.value);
+                const className = classSelect.value;
+                const group = groupSelect.value;
+                
+                // 更新状态显示
+                document.getElementById('submitStatus').textContent = '提交中...';
+                document.getElementById('submitStatus').style.color = '#FF9800';
+                
+                // 设置提交状态
+                isSubmitting = true;
+                
+                // 找到对应的分数按钮并设置为提交状态
+                const scoreButton = document.querySelector(`.score-btn[data-score="${score}"]`);
+                if (scoreButton) {
+                    scoreButton.classList.add('submitting');
+                }
+                
+                fetch('/api/scores', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        judge: judge,
+                        class: className,
+                        group: group,
+                        score: score
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // 更新最后保存时间
+                        document.getElementById('lastSaved').textContent = 
+                            '最后保存: ' + new Date().toLocaleTimeString();
+                        
+                        // 显示成功消息
+                        showStatus('评分提交成功！', 'success');
+                        
+                        // 更新状态显示
+                        document.getElementById('submitStatus').textContent = '提交成功';
+                        document.getElementById('submitStatus').style.color = '#4CAF50';
+                        
+                        // 更新当前分数显示
+                        document.getElementById('currentScore').textContent = score;
+                        document.getElementById('currentScore').style.color = '#4CAF50';
+                        
+                        // 更新完成度状态
+                        updateCompletionStatus();
+                        
+                        // 更新组别选择框状态
+                        updateGroupSelectStatus();
+                        
+                        // 自动跳转到下一组
+                        setTimeout(() => {
+                            navigateToNextGroup();
+                        }, 500);
+                    } else {
+                        showStatus('提交失败: ' + (data.message || '请重试'), 'error');
+                        document.getElementById('submitStatus').textContent = '提交失败';
+                        document.getElementById('submitStatus').style.color = '#f44336';
+                        
+                        // 移除选中状态
+                        document.querySelectorAll('.score-btn').forEach(btn => {
+                            btn.classList.remove('selected');
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showStatus('提交失败，请检查网络连接', 'error');
+                    document.getElementById('submitStatus').textContent = '网络错误';
+                    document.getElementById('submitStatus').style.color = '#f44336';
+                    
+                    // 移除选中状态
+                    document.querySelectorAll('.score-btn').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                })
+                .finally(() => {
+                    // 恢复按钮状态
+                    if (scoreButton) {
+                        scoreButton.classList.remove('submitting');
+                    }
+                    isSubmitting = false;
+                    
+                    // 3秒后恢复状态显示
+                    setTimeout(() => {
+                        document.getElementById('submitStatus').textContent = '准备就绪';
+                        document.getElementById('submitStatus').style.color = '#666';
+                    }, 3000);
+                });
+            }
+            
+            // 显示状态消息
+            function showStatus(message, type) {
+                const statusEl = document.getElementById('statusMessage');
+                statusEl.textContent = message;
+                statusEl.className = `status-message status-${type}`;
+                statusEl.style.display = 'block';
+                
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 3000);
+            }
+            
+            // 导航到下一组（自动跳转逻辑）
+            function navigateToNextGroup() {
+                const currentGroupIndex = groupSelect.selectedIndex;
+                const currentClassIndex = classSelect.selectedIndex;
+                
+                // 如果是最后一组，跳转到下一班的第一组
+                if (currentGroupIndex >= groupsCount - 1) {
+                    // 如果不是最后一班，跳转到下一班
+                    if (currentClassIndex < classes.length - 1) {
+                        classSelect.selectedIndex = currentClassIndex + 1;
+                        groupSelect.selectedIndex = 0; // 跳转到第一组
+                    }
+                } else {
+                    // 否则跳转到下一组
+                    groupSelect.selectedIndex = currentGroupIndex + 1;
+                }
+                
+                updateSelection();
+            }
+            
+            // 导航到上一组
+            function navigateToPrevGroup() {
+                const currentGroupIndex = groupSelect.selectedIndex;
+                const currentClassIndex = classSelect.selectedIndex;
+                
+                // 如果是第一组，跳转到上一班的最后一组
+                if (currentGroupIndex <= 0) {
+                    // 如果不是第一班，跳转到上一班
+                    if (currentClassIndex > 0) {
+                        classSelect.selectedIndex = currentClassIndex - 1;
+                        groupSelect.selectedIndex = groupsCount - 1; // 跳转到最后一组
+                    }
+                } else {
+                    // 否则跳转到上一组
+                    groupSelect.selectedIndex = currentGroupIndex - 1;
+                }
+                
+                updateSelection();
+            }
+            
+            // 导航到下一班（自动跳转到第一组）
+            function navigateToNextClass() {
+                const currentClassIndex = classSelect.selectedIndex;
+                if (currentClassIndex < classes.length - 1) {
+                    classSelect.selectedIndex = currentClassIndex + 1;
+                    groupSelect.selectedIndex = 0; // 自动跳转到第一组
+                    updateSelection();
+                }
+            }
+            
+            // 导航到上一班（自动跳转到第一组）
+            function navigateToPrevClass() {
+                const currentClassIndex = classSelect.selectedIndex;
+                if (currentClassIndex > 0) {
+                    classSelect.selectedIndex = currentClassIndex - 1;
+                    groupSelect.selectedIndex = 0; // 自动跳转到第一组
+                    updateSelection();
+                }
+            }
+            
+            // 导航功能
+            document.getElementById('prevClass').addEventListener('click', navigateToPrevClass);
+            document.getElementById('nextClass').addEventListener('click', navigateToNextClass);
+            document.getElementById('prevGroup').addEventListener('click', navigateToPrevGroup);
+            document.getElementById('nextGroup').addEventListener('click', navigateToNextGroup);
+            
+            // 键盘快捷键支持
+            document.addEventListener('keydown', function(e) {
+                // Enter键快速下一组
+                if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+                    e.preventDefault();
+                    navigateToNextGroup();
+                }
+                
+                // 方向键导航
+                if (e.key === 'ArrowLeft') {
+                    if (e.ctrlKey) {
+                        navigateToPrevClass();
+                    } else {
+                        navigateToPrevGroup();
+                    }
+                } else if (e.key === 'ArrowRight') {
+                    if (e.ctrlKey) {
+                        navigateToNextClass();
+                    } else {
+                        navigateToNextGroup();
+                    }
+                }
+            });
+            
+            // 添加事件监听
+            judgeSelect.addEventListener('change', updateSelection);
+            classSelect.addEventListener('change', updateSelection);
+            groupSelect.addEventListener('change', updateSelection);
+            
+            // 初始更新
+            updateSelection();
+        });
+    </script>
+</body>
+</html>

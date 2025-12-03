@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评分系统 - 管理设置</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Microsoft YaHei', Arial, sans-serif; 
+            background: #f5f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        .content {
+            padding: 20px;
+        }
+        .password-prompt {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid #ffeaa7;
+        }
+        .password-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .admin-panel {
+            display: none;
+        }
+        .tab-container {
+            margin: 20px 0;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #4CAF50;
+            background: #f8f9fa;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            background: white;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: #2196F3; color: white; }
+        .btn-success { background: #4CAF50; color: white; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-warning { background: #FF9800; color: white; }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .config-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .class-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .class-item input, .class-item select {
+            flex: 1;
+        }
+        .actions {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .status-message {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            display: none;
+        }
+        .status-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .system-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .navigation a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .danger-zone {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #f5c6cb;
+        }
+        .danger-zone h3 {
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+        .file-input {
+            margin: 10px 0;
+        }
+        .backup-history {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .backup-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .backup-item:last-child {
+            border-bottom: none;
+        }
+        .export-options {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>评分系统 - 管理设置</h1>
+        </header>
+        
+        <div class="content">
+            <!-- 密码验证区域 -->
+            <div id="passwordPrompt" class="password-prompt">
+                <h3>需要管理员权限</h3>
+                <p>请输入管理员密码以访问系统设置</p>
+                <div class="password-form">
+                    <div class="form-group">
+                        <label for="adminPassword">管理员密码:</label>
+                        <input type="password" id="adminPassword" placeholder="请输入密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyPassword()">验证密码</button>
+                    <div id="passwordError" class="status-message"></div>
+                </div>
+            </div>
+            
+            <!-- 管理面板（密码验证后显示） -->
+            <div id="adminPanel" class="admin-panel">
+                <div class="system-info">
+                    <h3>系统信息</h3>
+                    <p>服务器运行时间: <span id="systemUptime">-</span></p>
+                    <p>最后数据更新: <span id="lastDataUpdate">-</span></p>
+                    <p>数据文件状态: <span id="dataFileStatus">正常</span></p>
+                </div>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="system">系统配置</div>
+                        <div class="tab" data-tab="classes">班级管理</div>
+                        <div class="tab" data-tab="data">数据管理</div>
+                        <div class="tab" data-tab="backup">备份恢复</div>
+                    </div>
+                    
+                    <!-- 系统配置标签页 -->
+                    <div class="tab-content active" id="tab-system">
+                        <h3>系统基本配置</h3>
+                        
+                        <div class="config-section">
+                            <div class="form-group">
+                                <label for="judgesCount">评委数量:</label>
+                                <input type="number" id="judgesCount" min="1" max="20" value="5">
+                                <small>设置评委的总人数</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="maxScore">最高分数:</label>
+                                <input type="number" id="maxScore" min="1" max="100" value="20">
+                                <small>每位评委可打的最高分数</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="serverPort">服务器端口:</label>
+                                <input type="number" id="serverPort" min="1000" max="9999" value="5000">
+                                <small>修改后需要重启系统</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="adminPasswordNew">新管理员密码:</label>
+                                <input type="password" id="adminPasswordNew" placeholder="输入新密码">
+                                <small>留空则不修改密码</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="autoSave" checked> 自动保存数据
+                                </label>
+                                <small>启用后每次评分自动保存</small>
+                            </div>
+                        </div>
+                        
+                        <div class="actions">
+                            <button class="btn btn-success" onclick="saveSystemConfig()">保存系统配置</button>
+                            <button class="btn" onclick="loadSystemConfig()">重新加载</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 班级管理标签页 -->
+                    <div class="tab-content" id="tab-classes">
+                        <h3>班级与组别管理</h3>
+                        
+                        <div class="config-section">
+                            <h4>班级列表</h4>
+                            <div id="classesList">
+                                <!-- 班级列表将通过JavaScript动态生成 -->
+                            </div>
+                            <button class="btn btn-primary" onclick="addClass()">添加班级</button>
+                        </div>
+                        
+                        <div class="config-section">
+                            <div class="form-group">
+                                <label for="defaultGroups">默认组别数:</label>
+                                <input type="number" id="defaultGroups" min="1" max="20" value="8">
+                                <small>新添加班级的默认组别数量</small>
+                            </div>
+                        </div>
+                        
+                        <div class="actions">
+                            <button class="btn btn-success" onclick="saveClassesConfig()">保存班级设置</button>
+                            <button class="btn btn-warning" onclick="resetToDefaultClasses()">恢复默认班级</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 数据管理标签页 -->
+                    <div class="tab-content" id="tab-data">
+                        <h3>数据操作</h3>
+                        
+                        <div class="config-section">
+                            <h4>数据导出</h4>
+                            <p>导出评分数据用于分析或备份</p>
+                            
+                            <div class="export-options">
+                                <h5>CSV导出选项</h5>
+                                <p>CSV文件将自动按总分排序，支持并列排名</p>
+                                <button class="btn btn-primary" onclick="exportCSV()">导出排序CSV文件</button>
+                            </div>
+                            
+                            <div class="export-options">
+                                <h5>JSON备份</h5>
+                                <p>导出完整的系统配置和评分数据</p>
+                                <button class="btn" onclick="exportJSON()">导出JSON备份</button>
+                            </div>
+                        </div>
+                        
+                        <div class="danger-zone">
+                            <h3>危险操作</h3>
+                            <p>以下操作将永久删除数据，请谨慎操作！</p>
+                            <button class="btn btn-danger" onclick="resetAllScores()">重置所有分数</button>
+                            <button class="btn btn-danger" onclick="clearAllData()">清空所有数据</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 备份恢复标签页 -->
+                    <div class="tab-content" id="tab-backup">
+                        <h3>备份与恢复</h3>
+                        
+                        <div class="config-section">
+                            <h4>数据备份</h4>
+                            <p>创建系统数据的完整备份</p>
+                            <button class="btn btn-primary" onclick="createBackup()">创建备份</button>
+                            <button class="btn" onclick="downloadBackup()">下载最新备份</button>
+                        </div>
+                        
+                        <div class="config-section">
+                            <h4>数据恢复</h4>
+                            <p>从备份文件恢复系统数据（支持CSV和JSON格式）</p>
+                            <div class="form-group">
+                                <label for="backupFile">选择备份文件:</label>
+                                <input type="file" id="backupFile" accept=".json,.csv">
+                                <small>支持JSON格式的完整备份和CSV格式的评分数据</small>
+                            </div>
+                            <button class="btn btn-warning" onclick="restoreFromBackup()">从文件恢复</button>
+                        </div>
+                        
+                        <div class="config-section">
+                            <h4>备份历史</h4>
+                            <div id="backupHistory" class="backup-history">
+                                <!-- 备份历史将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="statusMessage" class="status-message"></div>
+                
+                <div class="navigation">
+                    <a href="/judge">返回评分</a> | 
+                    <a href="/ranking">查看排名</a> | 
+                    <a href="/">返回首页</a> | 
+                    <a href="javascript:void(0)" onclick="logout()">退出管理</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isAuthenticated = false;
+        
+        // 显示状态消息
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+            
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 标签页切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // 添加active类到当前标签
+                this.classList.add('active');
+                document.getElementById(`tab-${this.dataset.tab}`).classList.add('active');
+            });
+        });
+        
+        // 验证密码
+        function verifyPassword() {
+            const password = document.getElementById('adminPassword').value;
+            const errorEl = document.getElementById('passwordError');
+            
+            if (!password) {
+                errorEl.textContent = '请输入密码';
+                errorEl.className = 'status-message status-error';
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            // 验证密码
+            fetch('/api/verify_password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ password: password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    isAuthenticated = true;
+                    document.getElementById('passwordPrompt').style.display = 'none';
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadSystemInfo();
+                    loadSystemConfig();
+                    loadClassesConfig();
+                    loadBackupHistory();
+                } else {
+                    errorEl.textContent = '密码错误，请重试';
+                    errorEl.className = 'status-message status-error';
+                    errorEl.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error verifying password:', error);
+                errorEl.textContent = '验证失败，请检查网络连接';
+                errorEl.className = 'status-message status-error';
+                errorEl.style.display = 'block';
+            });
+        }
+        
+        // 加载系统信息
+        function loadSystemInfo() {
+            fetch('/api/system_info')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('systemUptime').textContent = data.uptime || '未知';
+                    document.getElementById('lastDataUpdate').textContent = data.last_updated || '未知';
+                    document.getElementById('dataFileStatus').textContent = data.file_status || '正常';
+                })
+                .catch(error => {
+                    console.error('Error loading system info:', error);
+                });
+        }
+        
+        // 加载系统配置
+        function loadSystemConfig() {
+            fetch('/api/config')
+                .then(response => response.json())
+                .then(config => {
+                    document.getElementById('judgesCount').value = config.judges_count || 5;
+                    document.getElementById('maxScore').value = config.max_score || 20;
+                    document.getElementById('serverPort').value = config.port || 5000;
+                    document.getElementById('autoSave').checked = config.auto_save !== false;
+                    
+                    showStatus('系统配置已加载', 'success');
+                })
+                .catch(error => {
+                    console.error('Error loading config:', error);
+                    showStatus('加载配置失败', 'error');
+                });
+        }
+        
+        // 加载班级配置
+        function loadClassesConfig() {
+            fetch('/api/classes')
+                .then(response => response.json())
+                .then(classesConfig => {
+                    const classesList = document.getElementById('classesList');
+                    classesList.innerHTML = '';
+                    
+                    classesConfig.classes.forEach((classItem, index) => {
+                        const classDiv = document.createElement('div');
+                        classDiv.className = 'class-item';
+                        classDiv.innerHTML = `
+                            <input type="text" value="${classItem.name}" placeholder="班级名称" class="class-name">
+                            <input type="text" value="${classItem.grade}" placeholder="年级" class="class-grade">
+                            <input type="number" value="${classItem.groups}" min="1" max="20" placeholder="组数" class="class-groups">
+                            <button class="btn btn-danger" onclick="removeClass(${index})">删除</button>
+                        `;
+                        classesList.appendChild(classDiv);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading classes:', error);
+                    showStatus('加载班级配置失败', 'error');
+                });
+        }
+        
+        // 添加班级
+        function addClass() {
+            const classesList = document.getElementById('classesList');
+            const defaultGroups = parseInt(document.getElementById('defaultGroups').value) || 8;
+            
+            const classDiv = document.createElement('div');
+            classDiv.className = 'class-item';
+            classDiv.innerHTML = `
+                <input type="text" value="" placeholder="班级名称" class="class-name">
+                <input type="text" value="五年级" placeholder="年级" class="class-grade">
+                <input type="number" value="${defaultGroups}" min="1" max="20" placeholder="组数" class="class-groups">
+                <button class="btn btn-danger" onclick="removeClass(this)">删除</button>
+            `;
+            classesList.appendChild(classDiv);
+        }
+        
+        // 删除班级
+        function removeClass(index) {
+            const classesList = document.getElementById('classesList');
+            if (classesList.children.length > 1) {
+                if (typeof index === 'number') {
+                    classesList.removeChild(classesList.children[index]);
+                } else {
+                    index.parentElement.remove();
+                }
+            } else {
+                showStatus('至少需要保留一个班级', 'error');
+            }
+        }
+        
+        // 保存系统配置
+        function saveSystemConfig() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            const config = {
+                judges_count: parseInt(document.getElementById('judgesCount').value),
+                max_score: parseInt(document.getElementById('maxScore').value),
+                port: parseInt(document.getElementById('serverPort').value),
+                auto_save: document.getElementById('autoSave').checked,
+                password: document.getElementById('adminPasswordNew').value || undefined
+            };
+            
+            fetch('/api/config', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(config)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showStatus('系统配置保存成功！', 'success');
+                    // 清空新密码字段
+                    document.getElementById('adminPasswordNew').value = '';
+                } else {
+                    showStatus('保存失败，请重试', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('保存失败，请检查网络连接', 'error');
+            });
+        }
+        
+        // 保存班级设置
+        function saveClassesConfig() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            const classItems = document.querySelectorAll('.class-item');
+            const classes = [];
+            
+            classItems.forEach(item => {
+                const name = item.querySelector('.class-name').value.trim();
+                const grade = item.querySelector('.class-grade').value.trim();
+                const groups = parseInt(item.querySelector('.class-groups').value);
+                
+                if (name && grade) {
+                    classes.push({
+                        name: name,
+                        grade: grade,
+                        groups: groups
+                    });
+                }
+            });
+            
+            if (classes.length === 0) {
+                showStatus('至少需要设置一个班级', 'error');
+                return;
+            }
+            
+            fetch('/api/classes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ classes: classes })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showStatus('班级设置保存成功！', 'success');
+                } else {
+                    showStatus('保存失败，请重试', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('保存失败，请检查网络连接', 'error');
+            });
+        }
+        
+        // 恢复默认班级
+        function resetToDefaultClasses() {
+            if (confirm('确定要恢复默认班级设置吗？当前班级设置将丢失。')) {
+                fetch('/api/reset_classes', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showStatus('已恢复默认班级设置', 'success');
+                        loadClassesConfig();
+                    } else {
+                        showStatus('操作失败，请重试', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showStatus('操作失败，请检查网络连接', 'error');
+                });
+            }
+        }
+        
+        // 导出CSV（自动排序）
+        function exportCSV() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            // 创建隐藏的下载链接
+            const link = document.createElement('a');
+            link.href = '/api/export_csv';
+            link.download = 'scores_export_sorted.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showStatus('CSV文件导出成功！文件已按总分自动排序', 'success');
+        }
+        
+        // 导出JSON
+        function exportJSON() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            // 创建隐藏的下载链接
+            const link = document.createElement('a');
+            link.href = '/api/export_json';
+            link.download = 'scores_backup.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showStatus('JSON备份导出成功！', 'success');
+        }
+        
+        // 重置所有分数
+        function resetAllScores() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            if (confirm('确定要重置所有分数吗？此操作不可恢复！')) {
+                fetch('/api/reset_scores', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showStatus('所有分数已重置', 'success');
+                    } else {
+                        showStatus('重置失败，请重试', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showStatus('重置失败，请检查网络连接', 'error');
+                });
+            }
+        }
+        
+        // 清空所有数据
+        function clearAllData() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            if (confirm('确定要清空所有数据吗？此操作将删除所有评分和配置，不可恢复！')) {
+                fetch('/api/clear_all_data', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showStatus('所有数据已清空', 'success');
+                    } else {
+                        showStatus('清空失败，请重试', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showStatus('清空失败，请检查网络连接', 'error');
+                });
+            }
+        }
+        
+        // 创建备份
+        function createBackup() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            fetch('/api/create_backup', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showStatus('系统备份创建成功！', 'success');
+                    loadBackupHistory();
+                } else {
+                    showStatus('备份创建失败，请重试', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('备份创建失败，请检查网络连接', 'error');
+            });
+        }
+        
+        // 下载最新备份
+        function downloadBackup() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            // 创建隐藏的下载链接
+            const link = document.createElement('a');
+            link.href = '/api/download_latest_backup';
+            link.download = 'latest_backup.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showStatus('开始下载最新备份...', 'success');
+        }
+        
+        // 从备份恢复
+        function restoreFromBackup() {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            const fileInput = document.getElementById('backupFile');
+            if (!fileInput.files.length) {
+                showStatus('请选择备份文件', 'error');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            if (confirm('确定要从备份文件恢复吗？当前数据将被覆盖。')) {
+                fetch('/api/restore_from_backup', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showStatus('数据恢复成功！', 'success');
+                        // 重新加载配置
+                        loadSystemConfig();
+                        loadClassesConfig();
+                        loadBackupHistory();
+                    } else {
+                        showStatus('恢复失败: ' + (data.message || '请重试'), 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showStatus('恢复失败，请检查网络连接', 'error');
+                });
+            }
+        }
+        
+        // 加载备份历史
+        function loadBackupHistory() {
+            fetch('/api/backup_history')
+                .then(response => response.json())
+                .then(data => {
+                    const historyElement = document.getElementById('backupHistory');
+                    historyElement.innerHTML = '';
+                    
+                    if (data.backups && data.backups.length > 0) {
+                        data.backups.forEach(backup => {
+                            const backupItem = document.createElement('div');
+                            backupItem.className = 'backup-item';
+                            backupItem.innerHTML = `
+                                <span>${backup.name}</span>
+                                <span>${backup.time}</span>
+                                <button class="btn btn-primary" onclick="downloadBackupFile('${backup.name}')">下载</button>
+                            `;
+                            historyElement.appendChild(backupItem);
+                        });
+                    } else {
+                        historyElement.innerHTML = '<p>暂无备份文件</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading backup history:', error);
+                });
+        }
+        
+        // 下载特定备份文件
+        function downloadBackupFile(filename) {
+            if (!isAuthenticated) {
+                showStatus('请先验证管理员密码', 'error');
+                return;
+            }
+            
+            // 创建隐藏的下载链接
+            const link = document.createElement('a');
+            link.href = `/api/download_backup/${filename}`;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showStatus('开始下载备份文件...', 'success');
+        }
+        
+        // 退出管理
+        function logout() {
+            isAuthenticated = false;
+            document.getElementById('passwordPrompt').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+            showStatus('已退出管理模式', 'success');
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否已登录
+            fetch('/api/check_auth')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.authenticated) {
+                        isAuthenticated = true;
+                        document.getElementById('passwordPrompt').style.display = 'none';
+                        document.getElementById('adminPanel').style.display = 'block';
+                        loadSystemInfo();
+                        loadSystemConfig();
+                        loadClassesConfig();
+                        loadBackupHistory();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking auth:', error);
+                });
+        });
+    </script>
+</body>
+</html>

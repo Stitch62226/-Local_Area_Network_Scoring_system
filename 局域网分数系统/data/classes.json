@@ -1,0 +1,24 @@
+{
+  "classes": [
+    {
+      "name": "甲",
+      "grade": "年级",
+      "groups": 8
+    },
+    {
+      "name": "乙",
+      "grade": "年级",
+      "groups": 8
+    },
+    {
+      "name": "丙",
+      "grade": "年级",
+      "groups": 8
+    },
+    {
+      "name": "丁",
+      "grade": "年级",
+      "groups": 8
+    }
+  ]
+}
