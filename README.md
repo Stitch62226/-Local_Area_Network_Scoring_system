@@ -1,4 +1,4 @@
-以下是完整的README.md文件内容：
+
 # 分数统计系统
 
 ![Python](https://img.shields.io/badge/Python-3.7%2B-blue)
